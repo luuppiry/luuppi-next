@@ -97,6 +97,11 @@ export async function generateMetadata(
   props: LuuppiSanomatProps,
 ): Promise<Metadata> {
   const params = await props.params;
+
+  if (!isValidISOCalendarDate(params.slug)) {
+    notFound();
+  }
+
   const data = await getStrapiData<
     APIResponseCollection<'api::luuppi-sanomat.luuppi-sanomat'>
   >({
