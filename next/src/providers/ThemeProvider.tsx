@@ -3,30 +3,40 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 
 type Theme = 'auto' | 'light' | 'dark';
+type ResolvedTheme = 'light' | 'dark';
 
 interface ThemeContextType {
   theme: Theme;
+  resolvedTheme: ResolvedTheme;
   setTheme: (theme: Theme) => void;
 }
 
-const applyTheme = (theme: Theme) => {
-  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)');
-  const resolved =
-    theme === 'auto' ? (prefersDark.matches ? 'dark' : 'light') : theme;
+const resolveTheme = (theme: Theme): ResolvedTheme => {
+  if (theme === 'auto') {
+    return window.matchMedia('(prefers-color-scheme: dark)').matches
+      ? 'dark'
+      : 'light';
+  }
+  return theme;
+};
+
+const applyTheme = (theme: Theme): ResolvedTheme => {
+  const resolved = resolveTheme(theme);
   document.documentElement.setAttribute('data-theme', resolved);
-  document.documentElement.style.colorScheme =
-    resolved === 'dark' ? 'dark' : 'light';
+  document.documentElement.style.colorScheme = resolved;
+  return resolved;
 };
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setTheme] = useState<Theme>('auto');
+  const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>('light');
 
   const handleSetTheme = (theme: Theme) => {
     setTheme(theme);
     localStorage.setItem('theme', theme);
-    applyTheme(theme);
+    setResolvedTheme(applyTheme(theme));
   };
 
   useEffect(() => {
@@ -35,13 +45,13 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     // Should run after mount
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setTheme(theme);
-    applyTheme(theme);
+    setResolvedTheme(applyTheme(theme));
   }, []);
 
   useEffect(() => {
     if (theme === 'auto') {
       const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-      const handleChange = () => applyTheme('auto');
+      const handleChange = () => setResolvedTheme(applyTheme('auto'));
 
       mediaQuery.addEventListener('change', handleChange);
       return () => mediaQuery.removeEventListener('change', handleChange);
@@ -49,7 +59,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   }, [theme]);
 
   return (
-    <ThemeContext.Provider value={{ theme, setTheme: handleSetTheme }}>
+    <ThemeContext.Provider
+      value={{ theme, resolvedTheme, setTheme: handleSetTheme }}
+    >
       {children}
     </ThemeContext.Provider>
   );
