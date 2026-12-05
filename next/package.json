@@ -60,7 +60,7 @@
     "server-only": "^0.0.1",
     "sharp": "^0.35.6",
     "sitemap": "^8.0.2",
-    "stripe": "^20.4.1"
+    "stripe": "^23.2.0"
   },
   "devDependencies": {
     "@eslint/compat": "^2.0.2",

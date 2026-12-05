@@ -135,8 +135,8 @@ importers:
         specifier: ^8.0.2
         version: 8.0.2
       stripe:
-        specifier: ^20.4.1
-        version: 20.4.1(@types/node@24.12.0)
+        specifier: ^23.2.0
+        version: 23.2.0(@types/node@24.12.0)
     devDependencies:
       '@eslint/compat':
         specifier: ^2.0.2
@@ -8692,11 +8692,11 @@ packages:
     resolution: {integrity: sha512-4gB8na07fecVVkOI6Rs4e7T6NOTki5EmL7TUduTs6bu3EdnSycntVJ4re8kgZA+wx9IueI2Y11bfbgwtzuE0KQ==}
     engines: {node: '>=0.10.0'}
 
-  stripe@20.4.1:
-    resolution: {integrity: sha512-axCguHItc8Sxt0HC6aSkdVRPffjYPV7EQqZRb2GkIa8FzWDycE7nHJM19C6xAIynH1Qp1/BHiopSi96jGBxT0w==}
-    engines: {node: '>=16'}
+  stripe@23.2.0:
+    resolution: {integrity: sha512-0W0J4yA9qFO2rnF61v8Y62OiO2SmAR+Cv04VJaFUMpCxiq8lG5bxEYbeSMSpMDR9ofFZGd+Z/iUIgSFbOolmUw==}
+    engines: {node: '>=20'}
     peerDependencies:
-      '@types/node': '>=16'
+      '@types/node': '>=20'
     peerDependenciesMeta:
       '@types/node':
         optional: true
@@ -19567,7 +19567,7 @@ snapshots:
 
   strip-json-comments@2.0.1: {}
 
-  stripe@20.4.1(@types/node@24.12.0):
+  stripe@23.2.0(@types/node@24.12.0):
     optionalDependencies:
       '@types/node': 24.12.0
 
