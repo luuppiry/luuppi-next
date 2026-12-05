@@ -1,7 +1,7 @@
 import { LuuppiEmailVerify as LuuppiEmailVerifyEn } from '@/../emails/email-verify-en';
 import { LuuppiEmailVerify as LuuppiEmailVerifyFi } from '@/../emails/email-verify-fi';
 import { SupportedLanguage } from '@/models/locale';
-import { render } from '@react-email/components';
+import { render } from 'react-email';
 import { logger } from '../utils/logger';
 import { sendEmail } from './nodemailer';
 

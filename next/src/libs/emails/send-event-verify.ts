@@ -2,7 +2,7 @@ import { LuuppiEventReceipt as LuuppiEventReceiptEn } from '@/../emails/event-re
 import { LuuppiEventReceipt as LuuppiEventReceiptFi } from '@/../emails/event-receipt-fi';
 import { getDictionary } from '@/dictionaries';
 import { Event, EventRegistration, Payment } from '@prisma/client';
-import { render } from '@react-email/components';
+import { render } from 'react-email';
 import 'server-only';
 import { shortDateFormat } from '../constants';
 import { firstLetterToUpperCase } from '../utils/first-letter-uppercase';
