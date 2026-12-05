@@ -17,16 +17,17 @@
     "overrides": {
       "@casl/ability@>=2.4.0 <=6.7.4": "6.7.5",
       "slate": "0.126.2",
-      "slate-react": "0.126.0"
+      "slate-react": "0.126.0",
+      "sharp": "~0.35.6"
     }
   },
   "dependencies": {
     "@sindresorhus/slugify": "^3.0.0",
-    "@strapi/plugin-users-permissions": "^5.64.0",
-    "@strapi/provider-email-nodemailer": "^5.64.0",
-    "@strapi/strapi": "^5.64.0",
-    "@strapi/typescript-utils": "^5.64.0",
-    "@strapi/utils": "^5.64.0",
+    "@strapi/plugin-users-permissions": "^5.65.0",
+    "@strapi/provider-email-nodemailer": "^5.65.0",
+    "@strapi/strapi": "^5.65.0",
+    "@strapi/typescript-utils": "^5.65.0",
+    "@strapi/utils": "^5.65.0",
     "better-sqlite3": "^12.6.2",
     "pg": "8.20.0",
     "react": "^19.2.4",
