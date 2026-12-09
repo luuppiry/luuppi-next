@@ -11,15 +11,15 @@ import { getQuestion } from '@/libs/strapi/get-question';
 import { getSelectChoice } from '@/libs/strapi/get-select-choice';
 import { getStrapiData } from '@/libs/strapi/get-strapi-data';
 import { logger } from '@/libs/utils/logger';
+import { getFullName } from '@/libs/utils/user';
 import { Dictionary, SupportedLanguage } from '@/models/locale';
 import { APIResponse } from '@/types/types';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import qs from 'qs';
 import RegistrationsTableRow from './TableRow';
-import { getFullName } from '@/libs/utils/user';
 
-interface AdminEventRegistrationsListProps {
+interface AdminEventRegistrationsTableProps {
   dictionary: Dictionary;
   eventId: number;
   lang: SupportedLanguage;
@@ -29,13 +29,13 @@ interface AdminEventRegistrationsListProps {
 
 const log = logger.child('component:admin-event-registration-list');
 
-export default async function AdminEventRegistrationsList({
+export default async function AdminEventRegistrationsTable({
   dictionary,
   eventId,
   lang,
   requiresPickup,
   filters,
-}: AdminEventRegistrationsListProps) {
+}: AdminEventRegistrationsTableProps) {
   const session = await auth();
 
   if (!session?.user || !session.user.isLuuppiHato) {
@@ -53,7 +53,6 @@ export default async function AdminEventRegistrationsList({
           ...buildRegistrationFilter(filters),
         },
         include: { user: true, answers: true },
-        orderBy: { user: { email: 'asc' } },
       },
     },
   });
@@ -178,6 +177,19 @@ export default async function AdminEventRegistrationsList({
     return map;
   }, new Map());
 
+  const collator = new Intl.Collator(lang, {
+    sensitivity: 'base',
+    usage: 'sort',
+  });
+
+  const sortedUserGroups = Array.from(userGroups.values())
+    .map((group) => {
+      const user = group[0].user;
+      const fullName = getFullName(user) ?? '';
+      return { group, user, fullName, sortKey: fullName || user.email };
+    })
+    .sort((a, b) => collator.compare(a.sortKey, b.sortKey));
+
   return (
     <div className="card card-body text-base-content" id="registrations-table">
       <div className="mb-4 flex select-none flex-wrap items-center justify-between">
@@ -292,10 +304,7 @@ export default async function AdminEventRegistrationsList({
             )}
           </thead>
           <tbody className="[&>*:nth-child(odd)]:bg-base-200">
-            {Array.from(userGroups.values()).map((group) => {
-              const user = group[0].user;
-              const fullName = getFullName(user);
-
+            {sortedUserGroups.map(({ group, user, fullName }) => {
               const sortedGroup = [...group].sort((a, b) => {
                 const nameA = a.strapiTicketUid
                   ? (tickets[a.strapiTicketUid] ?? '')
