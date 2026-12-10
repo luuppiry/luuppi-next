@@ -4,7 +4,12 @@ export default [
   "strapi::security",
   "strapi::cors",
   "strapi::poweredBy",
-  "strapi::query",
+  {
+    name: "strapi::query",
+    config: {
+      arrayLimit: 500,
+    },
+  },
   {
     name: "strapi::body",
     config: {

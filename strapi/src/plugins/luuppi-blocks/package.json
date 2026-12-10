@@ -24,37 +24,38 @@
     "test:ts:front": "run -T tsc -p admin/tsconfig.json"
   },
   "dependencies": {
-    "@strapi/design-system": "^2.2.4",
-    "@strapi/icons": "^2.2.4",
-    "react-intl": "^10.1.20"
+    "@strapi/design-system": "^2.5.0",
+    "@strapi/icons": "^2.5.0",
+    "react-intl": "^6.6.2"
   },
   "devDependencies": {
+    "@strapi/content-manager": "~5.65.0",
     "@strapi/sdk-plugin": "^6.1.1",
-    "@strapi/strapi": "^5.59.0",
-    "@strapi/typescript-utils": "^5.59.0",
-    "@types/react": "^19.2.18",
-    "@types/react-dom": "^19.2.4",
-    "react": "^19.2.4",
-    "react-dom": "^19.2.4",
+    "@strapi/strapi": "^5.65.0",
+    "@strapi/typescript-utils": "^5.65.0",
+    "@types/react": "^18.3.32",
+    "@types/react-dom": "^18.3.7",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
     "react-router-dom": "^6.30.4",
     "styled-components": "^6.3.11",
-    "typescript": "^7.0.2"
+    "typescript": "^5"
   },
   "peerDependencies": {
     "@strapi/sdk-plugin": "^6.1.1",
     "@strapi/strapi": "^5.51.2",
-    "react": "^19.2.4",
-    "react-dom": "^19.2.4",
-    "react-router-dom": "^6.30.4",
-    "slate": "^0.126.2",
-    "slate-history": "^0.113.1",
-    "slate-react": "^0.126.0",
-    "styled-components": "^6.3.11"
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.30.3",
+    "slate": "0.94.1",
+    "slate-history": "0.93.0",
+    "slate-react": "0.98.4",
+    "styled-components": "^6.7.0"
   },
   "strapi": {
     "kind": "plugin",
     "name": "luuppi-blocks",
-    "displayName": "luuppi-blocks\u0017\u0017",
+    "displayName": "luuppi-blocks",
     "description": "Custom blocks for the rich text editor"
   },
   "name": "luuppi-blocks",

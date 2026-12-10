@@ -1,5 +1,5 @@
 import { LuuppiFeedback } from '@/../emails/feedback';
-import { render } from '@react-email/components';
+import { render } from 'react-email';
 import { logger } from '../utils/logger';
 import { sendEmail } from './nodemailer';
 

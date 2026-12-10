@@ -1,5 +1,5 @@
 import { LuuppiExpenseClaim } from '@/../emails/expense-claim';
-import { render } from '@react-email/components';
+import { render } from 'react-email';
 import { ComponentProps } from 'react';
 import { logger } from '../utils/logger';
 import { sendEmail } from './nodemailer';

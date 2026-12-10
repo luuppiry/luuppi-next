@@ -1,13 +1,13 @@
 import PdfViewer from '@/components/PdfViewer';
 import { getDictionary } from '@/dictionaries';
-import { toCalendarDate } from '@/libs/constants';
+import { isValidISOCalendarDate, toCalendarDate } from '@/libs/constants';
 import { flipSanomatLocale } from '@/libs/strapi/flip-locale';
 import { formatMetadata } from '@/libs/strapi/format-metadata';
 import { getStrapiData } from '@/libs/strapi/get-strapi-data';
 import { getStrapiUrl } from '@/libs/strapi/get-strapi-url';
 import { APIResponseCollection } from '@/types/types';
 import { Metadata } from 'next';
-import { redirect } from 'next/navigation';
+import { notFound } from 'next/navigation';
 import { lang as language } from 'next/root-params';
 import qs from 'qs';
 
@@ -31,16 +31,7 @@ const buildQuery = (slug: string) => {
       'localizations.Seo.twitter.twitterImage',
       'localizations.Seo.openGraph.openGraphImage',
     ],
-    filters: {
-      $or: [
-        { firstPublishedAt: { $gte: startOfDay, $lte: endOfDay } },
-        // Fallback for older entries, can be removed if every publication has `firstPublishedAt`
-        {
-          firstPublishedAt: { $null: true },
-          publishedAt: { $gte: startOfDay, $lte: endOfDay },
-        },
-      ],
-    },
+    filters: { firstPublishedAt: { $gte: startOfDay, $lte: endOfDay } },
     pagination: { limit: 1 },
     sort: ['firstPublishedAt:asc'],
   });
@@ -52,6 +43,10 @@ export default async function LuuppiSanomatPublication(
   const lang = await language();
   const params = await props.params;
   const dictionary = await getDictionary();
+
+  if (!isValidISOCalendarDate(params.slug)) {
+    notFound();
+  }
 
   // If two entries are published within same date this blows up (sorry)
   const pageData = await getStrapiData<
@@ -65,7 +60,7 @@ export default async function LuuppiSanomatPublication(
   });
 
   if (!pageData?.data.length) {
-    redirect(`/${lang}/404`);
+    notFound();
   }
 
   const sanomatLocaleFlipped = flipSanomatLocale(lang, pageData.data);
@@ -102,6 +97,11 @@ export async function generateMetadata(
   props: LuuppiSanomatProps,
 ): Promise<Metadata> {
   const params = await props.params;
+
+  if (!isValidISOCalendarDate(params.slug)) {
+    notFound();
+  }
+
   const data = await getStrapiData<
     APIResponseCollection<'api::luuppi-sanomat.luuppi-sanomat'>
   >({

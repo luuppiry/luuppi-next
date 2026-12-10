@@ -7,17 +7,19 @@ export async function compressImage(file: File): Promise<File> {
     return file;
   }
 
-  const bitmap = await createImageBitmap(file, {
-    imageOrientation: 'from-image',
-  });
+  let bitmap: ImageBitmap | undefined;
 
   try {
+    bitmap = await createImageBitmap(file, {
+      imageOrientation: 'from-image',
+    });
+
     const scale = Math.min(
       1,
       MAX_DIMENSION / Math.max(bitmap.width, bitmap.height),
     );
-    const width = Math.round(bitmap.width * scale);
-    const height = Math.round(bitmap.height * scale);
+    const width = Math.max(1, Math.round(bitmap.width * scale));
+    const height = Math.max(1, Math.round(bitmap.height * scale));
 
     const canvas = new OffscreenCanvas(width, height);
     const ctx = canvas.getContext('2d');
@@ -37,7 +39,9 @@ export async function compressImage(file: File): Promise<File> {
       type: 'image/jpeg',
       lastModified: Date.now(),
     });
+  } catch {
+    return file;
   } finally {
-    bitmap.close();
+    bitmap?.close();
   }
 }

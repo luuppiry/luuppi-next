@@ -1,0 +1,69 @@
+.layer {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  animation: fadeIn 2.5s ease both;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.2;
+  mix-blend-mode: screen;
+  mask-image: linear-gradient(
+    to bottom,
+    #000 25%,
+    rgba(0, 0, 0, 0.9) 60%,
+    transparent 95%
+  );
+}
+
+.star {
+  position: absolute;
+  width: 140px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(to right, #fff, rgba(255, 255, 255, 0));
+  box-shadow: 0 0 8px 1px rgba(255, 255, 255, 0.6);
+  transform-origin: left center;
+  opacity: 0;
+  --travel: -480px;
+  animation: shoot 1.3s ease-in forwards;
+}
+
+@media (max-width: 700px) {
+  .star {
+    width: 90px;
+    --travel: -280px;
+  }
+}
+
+@keyframes shoot {
+  0% {
+    opacity: 0;
+    transform: rotate(-24deg) translateX(0);
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(-24deg) translateX(var(--travel));
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layer {
+    animation: none;
+  }
+}
