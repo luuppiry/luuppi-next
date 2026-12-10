@@ -67,7 +67,7 @@
     "@eslint/js": "^10.0.1",
     "@microsoft/microsoft-graph-types": "^2.43.1",
     "@react-email/ui": "6.11.19",
-    "@strapi/strapi": "^5.65.0",
+    "@strapi/strapi": "^5.66.0",
     "@tailwindcss/typography": "^0.5.19",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/negotiator": "^0.6.4",

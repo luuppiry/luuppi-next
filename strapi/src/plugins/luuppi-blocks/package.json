@@ -29,10 +29,10 @@
     "react-intl": "^6.6.2"
   },
   "devDependencies": {
-    "@strapi/content-manager": "~5.65.0",
+    "@strapi/content-manager": "~5.66.0",
     "@strapi/sdk-plugin": "^6.1.1",
-    "@strapi/strapi": "^5.65.0",
-    "@strapi/typescript-utils": "^5.65.0",
+    "@strapi/strapi": "^5.66.0",
+    "@strapi/typescript-utils": "^5.66.0",
     "@types/react": "^18.3.32",
     "@types/react-dom": "^18.3.7",
     "react": "^18.3.1",
