@@ -1,11 +1,8 @@
 import KeyboardNavigation from '@/app/[lang]/(gallery)/gallery/[...path]/KeyboardNavigation';
 import { getDictionary } from '@/dictionaries';
 import { dateFormat } from '@/libs/constants';
-import {
-  galleryHref,
-  galleryImageHref,
-  ResolvedPath,
-} from '@/libs/strapi/get-gallery';
+import { galleryHref, ResolvedPath } from '@/libs/strapi/get-gallery';
+import { getStrapiUrl } from '@/libs/strapi/get-strapi-url';
 import { Dictionary } from '@/models/locale';
 import { PhotoExif } from '@/types/types';
 import Image from 'next/image';
@@ -72,10 +69,11 @@ export default async function ImageView({ lang, resolved }: Props) {
               className="h-[75dvh] w-auto select-none rounded-lg object-contain"
               height={image.height}
               placeholder={image.blurDataUrl as `data:image/${string}`}
+              quality={70}
               sizes="100vw"
-              src={galleryImageHref(image)}
+              src={getStrapiUrl(image.url)}
               width={image.width}
-              priority
+              preload
             />
           </ViewTransition>
         </div>
