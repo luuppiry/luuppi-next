@@ -1,5 +1,5 @@
 import { auth } from '@/auth';
-import AdminEventRegistrationsList from '@/components/AdminEventRegistrationsTable/AdminEventRegistrationsTable';
+import AdminEventRegistrationsTable from '@/components/AdminEventRegistrationsTable/AdminEventRegistrationsTable';
 import PickupScanner from '@/components/PickupScanner/PickupScanner';
 import { getDictionary } from '@/dictionaries';
 import prisma from '@/libs/db/prisma';
@@ -119,7 +119,7 @@ export default async function AdminEventDetail(
         )}
       </div>
       <h1 className="mb-8">{eventName}</h1>
-      <AdminEventRegistrationsList
+      <AdminEventRegistrationsTable
         dictionary={dictionary}
         eventId={event.id}
         filters={search.filters}
