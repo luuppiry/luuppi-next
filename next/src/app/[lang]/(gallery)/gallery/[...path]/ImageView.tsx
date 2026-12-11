@@ -69,7 +69,7 @@ export default async function ImageView({ lang, resolved }: Props) {
               className="h-[75dvh] w-auto select-none rounded-lg object-contain"
               height={image.height}
               placeholder={image.blurDataUrl as `data:image/${string}`}
-              quality={70}
+              quality={75}
               sizes="100vw"
               src={getStrapiUrl(image.url)}
               width={image.width}
