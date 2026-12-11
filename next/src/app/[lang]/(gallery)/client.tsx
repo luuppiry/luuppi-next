@@ -1,20 +1,21 @@
 'use client';
 
 import { useTheme } from '@/providers/ThemeProvider';
-import { use, useLayoutEffect, useMemo } from 'react';
+import { use, useLayoutEffect, useRef } from 'react';
 import { browser } from 'react-dom';
 
 export default function GalleryClient() {
-  use(browser())
+  use(browser());
 
   const { setTheme, theme } = useTheme();
-  const initialTheme = useMemo(() => theme, [theme]);
+  const initialTheme = useRef(theme);
 
   useLayoutEffect(() => {
     setTheme('dark');
 
-    return () => setTheme(initialTheme);
-  }, [setTheme, initialTheme]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    return () => setTheme(initialTheme.current);
+  }, [setTheme]);
 
   return null;
 }
