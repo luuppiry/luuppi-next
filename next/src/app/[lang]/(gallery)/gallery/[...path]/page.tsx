@@ -60,7 +60,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: gallery.Title,
     openGraph: {
       images: image
-        ? [getStrapiUrl(image.formats?.large.url ?? image.url)]
+        ? [getStrapiUrl(image.formats?.large?.url ?? image.url)]
         : [],
     },
   };
