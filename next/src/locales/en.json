@@ -182,7 +182,8 @@
     "no_registrations": "No registrations",
     "no_event_search_results": "No events found matching your search",
     "no_role_search_results": "No roles found matching your search",
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "at": "at"
   },
   "theme": {
     "auto": "Auto",
@@ -370,7 +371,8 @@
     "hide_qr_code": "Hide QR Code",
     "not_picked_up": "Awaiting pickup",
     "already_picked_up": "Already picked up",
-    "show_to_admin": "Show this code to the administrator"
+    "show_to_admin": "Show this code to the administrator",
+    "editable_until": "Editable until"
   },
   "pages_expense_claim": {
     "title": "Expense claim",
