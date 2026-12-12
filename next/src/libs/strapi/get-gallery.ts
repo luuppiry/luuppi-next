@@ -101,10 +101,28 @@ function listQuery(page: number) {
   });
 }
 
+const slimMedia = (m?: GalleryMedia | null): GalleryMedia | null =>
+  m
+    ? {
+        url: m.url,
+        alternativeText: m.alternativeText ?? null,
+        blurDataUrl: m.blurDataUrl,
+        formats: {
+          small: { url: m.formats?.small?.url },
+          large: { url: m.formats?.large?.url },
+        },
+      }
+    : null;
+
+interface SlimGalleryItem extends Omit<GalleryListItem, 'Images' | 'Cover'> {
+  Cover: GalleryMedia | null;
+  imageCount: number;
+}
+
 /** Fetches every gallery in one locale, following pagination. */
 async function fetchAllGalleries(
   lang: SupportedLanguage,
-): Promise<GalleryListItem[]> {
+): Promise<SlimGalleryItem[]> {
   'use cache';
   cacheLife('max');
   cacheTag('gallery');
@@ -118,12 +136,23 @@ async function fetchAllGalleries(
 
   const first = await fetchPage(1);
   const { pageCount } = first.meta.pagination;
-  if (pageCount <= 1) return first.data;
+  if (pageCount <= 1)
+    return first.data.map(({ Images, Cover, ...g }) => ({
+      ...g,
+      Cover: slimMedia(Cover ?? Images?.[0]),
+      imageCount: Images?.length ?? 0,
+    }));
 
   const rest = await Promise.all(
     Array.from({ length: pageCount - 1 }, (_, i) => fetchPage(i + 2)),
   );
-  return [first, ...rest].flatMap((r) => r.data);
+  const all = [first, ...rest].flatMap((r) => r.data);
+
+  return all.map(({ Images, Cover, ...g }) => ({
+    ...g,
+    Cover: slimMedia(Cover ?? Images?.[0]),
+    imageCount: Images?.length ?? 0,
+  }));
 }
 
 /**
@@ -154,8 +183,8 @@ export async function getGalleryTree(
       Slug: g.Slug,
       Order: g.Order ?? 0,
       Date: g.Date ?? null,
-      Cover: g.Cover ?? g.Images?.[0] ?? null,
-      imageCount: g.Images?.length ?? 0,
+      Cover: g.Cover,
+      imageCount: g.imageCount,
       parentId: g.Parent?.documentId ?? null,
       children: [],
     });
