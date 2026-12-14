@@ -1,0 +1,38 @@
+name: Setup SSH via Cloudflare Access
+description: Installs cloudflared and configures an ssh alias "deploy"
+
+inputs:
+  host:
+    required: true
+  username:
+    required: true
+  key:
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Install cloudflared
+      shell: bash
+      run: |
+        curl -fsSL https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64 -o cloudflared
+        sudo install -m 755 cloudflared /usr/local/bin/cloudflared
+
+    - name: Configure SSH
+      shell: bash
+      env:
+        SSH_KEY: ${{ inputs.key }}
+        SSH_HOST: ${{ inputs.host }}
+        SSH_USER: ${{ inputs.username }}
+      run: |
+        mkdir -p ~/.ssh && chmod 700 ~/.ssh
+        printf '%s\n' "$SSH_KEY" > ~/.ssh/id_deploy
+        chmod 600 ~/.ssh/id_deploy
+        cat >> ~/.ssh/config <<EOF
+        Host deploy
+          HostName $SSH_HOST
+          User $SSH_USER
+          IdentityFile ~/.ssh/id_deploy
+          StrictHostKeyChecking accept-new
+          ProxyCommand cloudflared access ssh --hostname %h
+        EOF
