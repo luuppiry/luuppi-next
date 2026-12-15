@@ -33,18 +33,17 @@ jobs:
     name: Build and Deploy Strapi
     timeout-minutes: 15
     runs-on: ubuntu-latest
-    env:
-      TUNNEL_SERVICE_TOKEN_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
-      TUNNEL_SERVICE_TOKEN_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
-
     steps:
       - uses: actions/checkout@v4
 
-      - uses: ./.github/actions/cf-ssh
+      - uses: luuppiry/actions/cf-ssh@v0.1.0
         with:
-          host: ${{ secrets.HOST }}
-          username: ${{ secrets.USERNAME }}
-          key: ${{ secrets.KEY }}
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          cf-client-id: ${{ secrets.CF_ACCESS_CLIENT_ID}}
+          cf-client-secret: ${{ secrets.CF_ACCESS_CLIENT_SECRET}}
+          known-hosts: ${{ secrets.VPS_KNOWN_HOSTS }}
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -128,18 +127,17 @@ jobs:
     name: Build and Deploy Next.js
     timeout-minutes: 15
     runs-on: ubuntu-latest
-    env:
-      TUNNEL_SERVICE_TOKEN_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
-      TUNNEL_SERVICE_TOKEN_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
-
     steps:
       - uses: actions/checkout@v4
 
-      - uses: ./.github/actions/cf-ssh
+      - uses: luuppiry/actions/cf-ssh@v0.1.0
         with:
-          host: ${{ secrets.HOST }}
-          username: ${{ secrets.USERNAME }}
-          key: ${{ secrets.KEY }}
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          cf-client-id: ${{ secrets.CF_ACCESS_CLIENT_ID}}
+          cf-client-secret: ${{ secrets.CF_ACCESS_CLIENT_SECRET}}
+          known-hosts: ${{ secrets.VPS_KNOWN_HOSTS }}
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -187,7 +185,7 @@ jobs:
           git pull
           echo "${{ secrets.REGISTRY_PASSWORD }}" | docker login -u "${{ secrets.REGISTRY_USERNAME }}" --password-stdin ${{ secrets.REGISTRY }}
           docker pull ${{ secrets.REGISTRY }}/next-prod:latest
-          docker compose -f docker-compose-production.yml run --rm next_static_sync
+          docker compose -f docker-compose-production.yml run --rm -T next_static_sync </dev/null
           docker compose -f docker-compose-production.yml down
           docker compose -f docker-compose-production.yml up -d
           echo "Sleeping for 10 seconds"
