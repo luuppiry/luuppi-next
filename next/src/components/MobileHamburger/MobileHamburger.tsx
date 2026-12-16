@@ -1,20 +1,24 @@
 'use client';
 import { signIn, signOut } from '@/actions/auth';
-import { NavLink, navLinksMobile } from '@/libs/constants';
+import {
+  isThemeSwitcherDisabled,
+  NavLink,
+  navLinksMobile,
+} from '@/libs/constants';
 import { Dictionary, SupportedLanguage } from '@/models/locale';
 import { Session } from 'next-auth';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { Suspense, useCallback, useState } from 'react';
 import { BiLogOutCircle } from 'react-icons/bi';
+import { BsGlobe } from 'react-icons/bs';
 import { FaLockOpen } from 'react-icons/fa';
 import { HiMenu } from 'react-icons/hi';
 import { IoMdClose } from 'react-icons/io';
 import { RiLoginCircleLine } from 'react-icons/ri';
 import LanguageSwitcher from '../LanguageSwitcher/LanguageSwitcher';
 import ThemeSwitcher from '../ThemeSwitcher/ThemeSwitcher';
-
-import { BsGlobe } from 'react-icons/bs';
 
 const InstallPwaButton = dynamic(() => import('./InstallPwaButton'), {
   ssr: false,
@@ -32,6 +36,7 @@ export default function MobileHamburger({
   session,
 }: MobileNavbarProps) {
   const [open, setOpen] = useState(false);
+  const path = usePathname();
 
   const closeMenu = useCallback(() => setOpen(false), []);
   const toggleMenu = useCallback(() => setOpen((v) => !v), []);
@@ -178,7 +183,9 @@ export default function MobileHamburger({
               >
                 <LanguageSwitcher />
               </Suspense>
-              <ThemeSwitcher dictionary={dictionary.theme} />
+              {isThemeSwitcherDisabled(path) ? null : (
+                <ThemeSwitcher dictionary={dictionary.theme} />
+              )}
               {session?.user ? (
                 <button
                   aria-label={dictionary.general.logout}

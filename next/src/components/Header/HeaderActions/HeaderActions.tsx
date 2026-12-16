@@ -4,8 +4,10 @@ import MobileHamburger from '@/components/MobileHamburger/MobileHamburger';
 import ThemeSwitcher from '@/components/ThemeSwitcher/ThemeSwitcher';
 import { Dictionary, SupportedLanguage } from '@/models/locale';
 import { useSession } from 'next-auth/react';
+import { usePathname } from 'next/navigation';
 import { RiLoginCircleLine } from 'react-icons/ri';
 import UserDropdown from '../../UserDropdown/UserDropdown';
+import { isThemeSwitcherDisabled } from '@/libs/constants';
 
 interface HeaderActionsProps {
   dictionary: Dictionary;
@@ -16,14 +18,18 @@ export default function HeaderActions({
   dictionary,
   lang,
 }: HeaderActionsProps) {
+  const path = usePathname();
+
   const { data } = useSession();
   const session = data;
 
   return (
     <>
-      <div className="flex items-center justify-center max-lg:hidden">
-        <ThemeSwitcher dictionary={dictionary.theme} />
-      </div>
+      {isThemeSwitcherDisabled(path) ? null : (
+        <div className="flex items-center justify-center max-lg:hidden">
+          <ThemeSwitcher dictionary={dictionary.theme} />
+        </div>
+      )}
       {session && (
         <div className="flex items-center justify-center max-lg:hidden">
           <UserDropdown dictionary={dictionary} lang={lang} session={session} />

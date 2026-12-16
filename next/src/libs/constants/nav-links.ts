@@ -10,6 +10,14 @@ export interface NavLink {
   }[];
 }
 
+const THEME_SWITCHER_DISABLED_ROUTES: string[] = ['gallery'];
+
+export function isThemeSwitcherDisabled(path: string) {
+  // Without locale prefix e.g. /en or /fi
+  const pathSegments = path.split('/').slice(2);
+  return THEME_SWITCHER_DISABLED_ROUTES.includes(pathSegments[0]);
+}
+
 export const navLinksDesktop: NavLink[] = [
   {
     translation: 'home',
