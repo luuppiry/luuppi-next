@@ -68,7 +68,9 @@ export default function Header({ dictionary, lang }: HeaderProps) {
                   <LanguageSwitcher />
                 </Suspense>
               </div>
-              <HeaderActions dictionary={dictionary} lang={lang} />
+              <Suspense fallback={<div className="contents" />}>
+                <HeaderActions dictionary={dictionary} lang={lang} />
+              </Suspense>
             </div>
           </div>
         </nav>
