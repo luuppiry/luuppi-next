@@ -69,7 +69,12 @@ export async function emailSendFeedback(
     };
   }
 
-  const allowedEmails = luuppiEmails.map((email) => email.email);
+  const allowedEmails: string[] = luuppiEmails.flatMap((email) =>
+    typeof email.email === 'string'
+      ? [email.email]
+      : [email.email.fi, email.email.en],
+  );
+
   if (
     !receiver ||
     !allowedEmails.find((allowedEmail) => allowedEmail === receiver)

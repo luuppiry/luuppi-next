@@ -33,6 +33,9 @@ export default function FeedbackForm({ lang, dictionary }: FeedbackFormProps) {
   const [formResponse, setFormResponse] = useState(initialState);
   const [turnstileToken, setTurnstileToken] = useState('');
 
+  const getEmail = (email: string | Record<'fi' | 'en', string>) =>
+    typeof email === 'string' ? email : email[lang as 'fi' | 'en'];
+
   const updateFeedback = async (formData: FormData) => {
     formData.append('turnstileToken', turnstileToken);
     const response = await emailSendFeedback(lang, formData);
@@ -86,10 +89,10 @@ export default function FeedbackForm({ lang, dictionary }: FeedbackFormProps) {
             dictionary.roles[
               email.translation as keyof typeof dictionary.roles
             ],
-          value: email.email,
+          value: getEmail(email.email),
         }))}
         title={dictionary.pages_feedback.receiver}
-        value={luuppiEmails[0].email}
+        value={getEmail(luuppiEmails[0].email)}
         onChange={() => setFormResponse(initialState)}
       />
       <FormInput

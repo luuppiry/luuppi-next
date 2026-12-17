@@ -40,7 +40,7 @@ export const luuppiEmails = [
     translation: 'tutoring_representative',
   },
   {
-    email: 'kv@luuppi.fi',
+    email: 'international@luuppi.fi',
     translation: 'international_representative',
   },
   {
@@ -64,7 +64,7 @@ export const luuppiEmails = [
     translation: 'social_policy_representative',
   },
   {
-    email: 'yhdenvertaisuus@luuppi.fi',
+    email: { fi: 'yhdenvertaisuus@luuppi.fi', en: 'equality@luuppi.fi' },
     translation: 'equality_representative',
   },
   {
