@@ -27,13 +27,13 @@ export default function Header({ dictionary, lang }: HeaderProps) {
       <header className="fixed top-0 z-50 w-full bg-primary-800 text-white dark:bg-primary-200">
         <nav
           className={
-            'custom-scroll-nav h-24 bg-primary-500 px-4 transition-all duration-300 max-xl:h-16 max-xl:shadow-md dark:bg-[#5c61a3]'
+            '[html[data-scrolled=true]_&]:h-16 h-24 bg-primary-500 px-4 transition-all duration-300 max-xl:h-16 max-xl:shadow-md dark:bg-[#5c61a3]'
           }
         >
           <div className="mx-auto flex h-full max-w-[1200px] items-center justify-between">
             <Link
               className={
-                'custom-scroll-nav-image btn btn-link relative h-full w-36 transition-all duration-300 max-xl:w-24'
+                '[html[data-scrolled=true]_&]:w-24 btn btn-link relative h-full w-36 transition-all duration-300 max-xl:w-24'
               }
               href={`/${lang}`}
             >
@@ -83,7 +83,7 @@ export default function Header({ dictionary, lang }: HeaderProps) {
               {link.sublinks && link.sublinks.length > 0 ? (
                 <div
                   className={
-                    'custom-scroll-text flex h-full items-center justify-center p-2 text-lg font-bold transition-all duration-300 ease-in-out hover:bg-primary-200 group-hover:bg-primary-200 max-xl:text-base dark:group-hover:bg-background-700'
+                    '[html[data-scrolled=true]_&]:text-base flex h-full items-center justify-center p-2 text-lg font-bold transition-all duration-300 ease-in-out hover:bg-primary-200 group-hover:bg-primary-200 max-xl:text-base dark:group-hover:bg-background-700'
                   }
                   tabIndex={0}
                 >
@@ -104,7 +104,7 @@ export default function Header({ dictionary, lang }: HeaderProps) {
               ) : (
                 <Link
                   className={
-                    'custom-scroll-text flex h-full items-center justify-center p-2 text-lg font-bold transition-all duration-300 ease-in-out hover:bg-primary-200 group-hover:bg-primary-200 max-xl:text-base dark:group-hover:bg-background-700'
+                    '[html[data-scrolled=true]_&]:text-base flex h-full items-center justify-center p-2 text-lg font-bold transition-all duration-300 ease-in-out hover:bg-primary-200 group-hover:bg-primary-200 max-xl:text-base dark:group-hover:bg-background-700'
                   }
                   href={
                     link.href?.startsWith('/')

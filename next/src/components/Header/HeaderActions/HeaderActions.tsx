@@ -39,7 +39,7 @@ export default function HeaderActions({
         <form action={signIn}>
           <button
             className={
-              'custom-scroll-text btn btn-ghost flex items-center rounded-lg bg-primary-600 px-4 py-2 text-lg font-bold transition-all max-xl:text-base max-lg:hidden'
+              '[html[data-scrolled=true]_&]:text-base btn btn-ghost flex items-center rounded-lg bg-primary-600 px-4 py-2 text-lg font-bold transition-all max-xl:text-base max-lg:hidden'
             }
             type="submit"
           >
