@@ -1,7 +1,7 @@
+import MeetingMinutesList from '@/app/[lang]/(content-pages)/organization/meeting-minutes/List';
 import { auth } from '@/auth';
-import PdfViewer from '@/components/PdfViewer';
+import PdfLightbox from '@/components/PdfLightbox';
 import { getDictionary } from '@/dictionaries';
-import { flipMeetingMinuteLocale } from '@/libs/strapi/flip-locale';
 import { formatMetadata } from '@/libs/strapi/format-metadata';
 import { getStrapiData } from '@/libs/strapi/get-strapi-data';
 import { getStrapiUrl } from '@/libs/strapi/get-strapi-url';
@@ -10,135 +10,72 @@ import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { lang as language } from 'next/root-params';
 import { connection } from 'next/server';
-import qs from 'qs';
+import { getMeetingMinute, getMeetingMinuteTitle } from '../data';
 
-const query = qs.stringify(
-  {
-    populate: [
-      'image',
-      'pdf',
-      'Seo.openGraph.openGraphImage',
-      'Seo.twitter.twitterImage',
-      'localizations',
-      'localizations.Seo.twitter.twitterImage',
-      'localizations.Seo.openGraph.openGraphImage',
-    ],
-    filters: {
-      year: { $eq: '' },
-    },
-  },
-  { encodeValuesOnly: true },
-);
-
-const baseUrl = `/api/meeting-minute-documents?${query}`;
-
-interface LuuppiSanomatProps {
+interface Props {
   params: Promise<{ slug: string }>;
 }
 
 export const instant = false;
 
-export default async function LuuppiSanomatPublication(
-  props: LuuppiSanomatProps,
-) {
+export default async function MeetingMinutePage(props: Props) {
   await connection();
 
-  const params = await props.params;
+  const { slug } = await props.params;
   const lang = await language();
   const dictionary = await getDictionary();
   const session = await auth();
 
-  const [year, shortMeetingName] = params.slug.split('-');
+  const minute = await getMeetingMinute(slug, lang);
+  if (!minute) notFound();
 
-  const pageData = await getStrapiData<
-    APIResponseCollection<'api::meeting-minute-document.meeting-minute-document'>
-  >({
-    lang: 'fi',
-    url: `${baseUrl}${year}&filters[shortMeetingName][$eq]=${shortMeetingName}`,
-    collection: 'meeting-minute-document',
-    unique: true,
-  });
-
-  const meetingMinuteLocaleFlipped = flipMeetingMinuteLocale(
-    lang,
-    pageData.data,
+  const title = getMeetingMinuteTitle(
+    minute.year.toString(),
+    minute.shortMeetingName,
   );
 
-  if (!pageData.data.length) {
-    notFound();
-  }
-
-  const selectedPublication = meetingMinuteLocaleFlipped[0];
-
   const user = session?.user;
-  if (!user?.entraUserUuid || !user?.isLuuppiMember) {
+  const isMember = Boolean(user?.entraUserUuid && user?.isLuuppiMember);
+
+  if (!isMember) {
     return (
       <div className="relative flex flex-col gap-12">
-        <div className="flex items-center justify-between max-sm:flex-col max-sm:items-start max-sm:gap-2">
-          <h1>
-            {dictionary.general.meeting_minute}{' '}
-            {new Date(selectedPublication?.meetingDate)
-              .toLocaleDateString(lang, {
-                day: 'numeric',
-                month: 'short',
-                year: 'numeric',
-              })
-              .toLowerCase()}
-          </h1>
-        </div>
+        <h1>{title}</h1>
         <p>{dictionary.pages_meeting_minutes_year.unauthorized}</p>
       </div>
     );
   }
 
   return (
-    <article className="relative flex flex-col gap-12">
-      <h1>
-        {dictionary.general.meeting_minute}{' '}
-        {new Date(selectedPublication?.meetingDate)
-          .toLocaleDateString(lang, {
-            day: 'numeric',
-            month: 'short',
-            year: 'numeric',
-          })
-          .toLowerCase()}
-      </h1>
-      <div className="h-full overflow-x-hidden">
-        <PdfViewer
+    <>
+      <MeetingMinutesList requestedYear={minute.year} />
+      {isMember && (
+        <PdfLightbox
+          closeHref={`/${lang}/organization/meeting-minutes?year=${minute.year}`}
           dictionary={dictionary}
-          pdfUrl={getStrapiUrl(selectedPublication.pdf?.url)}
+          pdfUrl={getStrapiUrl(minute.pdf?.url)}
+          title={getMeetingMinuteTitle(
+            minute.year.toString(),
+            minute.shortMeetingName,
+          )}
         />
-      </div>
-      <div className="luuppi-pattern absolute -left-48 -top-10 -z-50 h-[701px] w-[801px] max-md:left-0 max-md:h-full max-md:w-full max-md:rounded-none" />
-    </article>
+      )}
+    </>
   );
 }
 
-export async function generateMetadata(
-  props: LuuppiSanomatProps,
-): Promise<Metadata> {
-  const params = await props.params;
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const { slug } = await props.params;
   const lang = await language();
-  const [year, shortMeetingName] = params.slug.split('-');
-
-  const data = await getStrapiData<
-    APIResponseCollection<'api::meeting-minute-document.meeting-minute-document'>
-  >({
-    lang: 'fi',
-    url: `${baseUrl}${year}&filters[shortMeetingName][$eq]=${shortMeetingName}`,
-    collection: 'meeting-minute-document',
-    unique: true,
-  });
-  const meetingMinuteLocaleFlipped = flipMeetingMinuteLocale(lang, data.data);
-  const selectedPublication = meetingMinuteLocaleFlipped[0];
-  const pathname = `/${lang}/organization/meeting-minutes/${params.slug}`;
+  const minute = await getMeetingMinute(slug, lang);
 
   // No version of the content exists in the requested language
-  if (!selectedPublication?.Seo?.id) {
-    return {};
-  }
+  if (!minute?.Seo?.id) return {};
 
-  return formatMetadata({ data: selectedPublication }, pathname);
+  return formatMetadata(
+    { data: minute },
+    `/${lang}/organization/meeting-minutes/${slug}`,
+  );
 }
 
 export async function generateStaticParams() {
@@ -150,7 +87,7 @@ export async function generateStaticParams() {
     collection: 'meeting-minute-document',
   });
 
-  return pageData.data.map((meetingMinuteDocument) => ({
-    slug: `${meetingMinuteDocument.year}-${meetingMinuteDocument.shortMeetingName}`,
+  return pageData.data.map((doc) => ({
+    slug: `${doc.year}-${doc.shortMeetingName}`,
   }));
 }

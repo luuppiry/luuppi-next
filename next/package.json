@@ -19,6 +19,8 @@
   },
   "dependencies": {
     "@azure/msal-node": "^5.0.6",
+    "@embedpdf/engine": "^3.8.0",
+    "@embedpdf/react": "^3.8.0",
     "@formatjs/intl-localematcher": "^0.6.2",
     "@fullcalendar/core": "^6.1.20",
     "@fullcalendar/daygrid": "^6.1.20",
@@ -53,7 +55,6 @@
     "react-email": "6.11.19",
     "react-fast-marquee": "^1.6.5",
     "react-icons": "^5.5.0",
-    "react-pdf": "^10.5.0",
     "react-snowfall": "^2.3.0",
     "react-turnstile": "^1.1.5",
     "schema-dts": "^1.1.5",
