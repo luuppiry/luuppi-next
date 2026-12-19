@@ -32,9 +32,9 @@ const spinner = (
   </div>
 );
 
-function Controls({ dictionary }: { dictionary: Dictionary }) {
+function ZoomControls({ dictionary }: { dictionary: Dictionary }) {
   const stage = useStage();
-  const { currentPageIndex, pageCount, zoomLevel, zoomMode } = useStageState();
+  const { zoomLevel, zoomMode } = useStageState();
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -47,30 +47,6 @@ function Controls({ dictionary }: { dictionary: Dictionary }) {
 
   return (
     <div className="flex shrink-0 items-center gap-1">
-      <button
-        aria-label="Previous page"
-        className="btn btn-ghost btn-sm text-white"
-        disabled={!stage.canGoPrevious()}
-        type="button"
-        onClick={() => stage.previousPage()}
-      >
-        <FaAngleLeft />
-      </button>
-      <span className="min-w-16 text-center text-sm tabular-nums">
-        {currentPageIndex + 1} / {pageCount || '--'}
-      </span>
-      <button
-        aria-label="Next page"
-        className="btn btn-ghost btn-sm text-white"
-        disabled={!stage.canGoNext()}
-        type="button"
-        onClick={() => stage.nextPage()}
-      >
-        <FaAngleRight />
-      </button>
-
-      <span className="mx-1 h-5 w-px bg-white/20" />
-
       <button
         aria-label="Zoom out"
         className="btn btn-ghost btn-sm text-white"
@@ -115,6 +91,43 @@ function Controls({ dictionary }: { dictionary: Dictionary }) {
   );
 }
 
+function PageNav() {
+  const stage = useStage();
+  const { currentPageIndex, pageCount } = useStageState();
+
+  // Nothing to navigate in a single-page document
+  if (pageCount <= 1) return null;
+
+  return (
+    <div
+      className="absolute bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 z-10 flex -translate-x-1/2 items-center gap-1 rounded-full bg-black/70 p-1 shadow-xl backdrop-blur"
+      data-pdf-ui
+    >
+      <button
+        aria-label="Previous page"
+        className="btn btn-circle btn-ghost btn-sm text-white disabled:text-white/40 disabled:bg-transparent"
+        disabled={!stage.canGoPrevious()}
+        type="button"
+        onClick={() => stage.previousPage()}
+      >
+        <FaAngleLeft />
+      </button>
+      <span className="min-w-14 text-center text-sm tabular-nums">
+        {currentPageIndex + 1} / {pageCount}
+      </span>
+      <button
+        aria-label="Next page"
+        className="btn btn-circle btn-ghost btn-sm text-white disabled:text-white/40 disabled:bg-transparent"
+        disabled={!stage.canGoNext()}
+        type="button"
+        onClick={() => stage.nextPage()}
+      >
+        <FaAngleRight />
+      </button>
+    </div>
+  );
+}
+
 interface PdfLightboxViewerProps {
   pdfUrl: string;
   title: string;
@@ -134,7 +147,7 @@ export default function PdfLightboxViewer({
 
   const isBackdropAt = (x: number, y: number) => {
     const el = document.elementFromPoint(x, y);
-    return !!el && !el.closest('[data-pdf-page], [data-axis]');
+    return !!el && !el.closest('[data-pdf-page], [data-axis], [data-pdf-ui]');
   };
 
   return (
@@ -150,7 +163,7 @@ export default function PdfLightboxViewer({
           </h2>
 
           <DocumentGate fallback={null}>
-            <Controls dictionary={dictionary} />
+            <ZoomControls dictionary={dictionary} />
           </DocumentGate>
 
           <button
@@ -173,7 +186,7 @@ export default function PdfLightboxViewer({
         </div>
 
         <div
-          className="min-h-0 flex-1"
+          className="relative min-h-0 flex-1"
           onClickCapture={(e) => {
             const start = press.current;
             press.current = null;
@@ -213,6 +226,10 @@ export default function PdfLightboxViewer({
                 </div>
               )}
             </Stage>
+          </DocumentGate>
+
+          <DocumentGate fallback={null}>
+            <PageNav />
           </DocumentGate>
         </div>
       </div>
