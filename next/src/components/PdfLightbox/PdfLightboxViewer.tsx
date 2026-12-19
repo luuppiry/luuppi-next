@@ -143,7 +143,7 @@ export default function PdfLightboxViewer({
       initialDocuments={[{ source: { kind: 'url', url: pdfUrl } }]}
       plugins={plugins}
     >
-      <div className="flex h-full flex-col text-white">
+      <div className="flex h-full select-none flex-col text-white [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none]">
         <div className="flex items-center gap-2 bg-[#5c61a3] px-3 py-2">
           <h2 className="min-w-0 flex-1 truncate text-sm font-medium">
             {title}
