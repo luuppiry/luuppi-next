@@ -60,21 +60,24 @@ export default async function Registration({
 }: RegistrationProps) {
   const reservationCancelAction = reservationCancel.bind(null, lang);
 
+  const answerableUntil =
+    questions.answerableUntil ?? new Date(registration.startDate);
+
+  const hasQuestions =
+    questions.text.length > 0 ||
+    questions.select.length > 0 ||
+    questions.checkbox.length > 0;
+
   const displayQuestionButton = (
     registration: RegistrationProps['registration'],
     questions: RegistrationProps['questions'],
   ) => {
-    // Fallback to the day before the event if the registration does not have an answerableUntil date
+    // Fallback to the event start if answerableUntil is not defined
     const eventStart = new Date(registration.startDate);
 
     const answersChangeable = questions.answerableUntil
       ? questions.answerableUntil >= new Date()
       : eventStart >= new Date();
-
-    const hasQuestions =
-      questions.text.length > 0 ||
-      questions.select.length > 0 ||
-      questions.checkbox.length > 0;
 
     const registrationCancelled = registration.deletedAt !== null;
 
@@ -155,6 +158,26 @@ export default async function Registration({
               {registration.createdAt.toLocaleString(lang, shortTimeFormat)}
             </p>
           </div>
+
+          {hasQuestions && (
+            <div className="flex items-end gap-2">
+              <p>
+                {dictionary.pages_events.editable_until}:{' '}
+                {answerableUntil.toLocaleDateString(lang, {
+                  timeZone: 'Europe/Helsinki',
+                })}
+                {' '}{dictionary.general.at}{' '}
+                {answerableUntil
+                  .toLocaleTimeString(lang, {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    timeZone: 'Europe/Helsinki',
+                  })
+                  .replace('.', ':')}
+              </p>
+            </div>
+          )}
+
           <div className="flex items-end gap-2">
             {registration.paymentCompleted &&
               registration.pickupCode &&
