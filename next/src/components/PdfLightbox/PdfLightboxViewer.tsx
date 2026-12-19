@@ -132,8 +132,8 @@ export default function PdfLightboxViewer({
     null,
   );
 
-  const isBackdrop = (e: React.PointerEvent) => {
-    const el = document.elementFromPoint(e.clientX, e.clientY);
+  const isBackdropAt = (x: number, y: number) => {
+    const el = document.elementFromPoint(x, y);
     return !!el && !el.closest('[data-pdf-page], [data-axis]');
   };
 
@@ -174,21 +174,25 @@ export default function PdfLightboxViewer({
 
         <div
           className="min-h-0 flex-1"
+          onClickCapture={(e) => {
+            const start = press.current;
+            press.current = null;
+            if (!start?.onBackdrop) return;
+            if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > 6)
+              return;
+            if (isBackdropAt(e.clientX, e.clientY)) onClose();
+          }}
           onPointerCancelCapture={() => {
             press.current = null;
           }}
           onPointerDownCapture={(e) => {
             press.current = e.isPrimary
-              ? { x: e.clientX, y: e.clientY, onBackdrop: isBackdrop(e) }
+              ? {
+                  x: e.clientX,
+                  y: e.clientY,
+                  onBackdrop: isBackdropAt(e.clientX, e.clientY),
+                }
               : null;
-          }}
-          onPointerUpCapture={(e) => {
-            const start = press.current;
-            press.current = null;
-            if (!start?.onBackdrop || !e.isPrimary) return;
-            if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > 6)
-              return;
-            if (isBackdrop(e)) onClose();
           }}
         >
           <DocumentGate fallback={spinner}>
