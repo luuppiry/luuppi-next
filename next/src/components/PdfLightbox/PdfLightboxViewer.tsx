@@ -20,6 +20,46 @@ import {
   FaTimes,
 } from 'react-icons/fa';
 
+import { useState } from 'react';
+
+export function useMobileSinglePageUrl(pdfUrl: string) {
+  const [state, setState] = useState<{ url: string | null; ready: boolean }>({
+    url: null,
+    ready: false,
+  });
+
+  useEffect(() => {
+    let objectUrl: string | null = null;
+    let cancelled = false;
+
+    const isMobile = window.matchMedia('(max-width: 640px)').matches;
+    if (!isMobile) {
+      setState({ url: pdfUrl, ready: true });
+      return;
+    }
+
+    setState({ url: null, ready: false });
+    import('./splitSpreads')
+      .then(({ splitSpreads }) => splitSpreads(pdfUrl))
+      .then((blob) => {
+        if (cancelled) return;
+        objectUrl = URL.createObjectURL(blob);
+        setState({ url: objectUrl, ready: true });
+      })
+      .catch(() => {
+        // Fall back to the original 2-up PDF
+        if (!cancelled) setState({ url: pdfUrl, ready: true });
+      });
+
+    return () => {
+      cancelled = true;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [pdfUrl]);
+
+  return state;
+}
+
 const engine = localEngine();
 const plugins = [
   stagePlugin({ zoom: { mode: 'fit-page' }, minZoom: 0.25, maxZoom: 3 }),
@@ -105,7 +145,7 @@ function PageNav() {
     >
       <button
         aria-label="Previous page"
-        className="btn btn-circle btn-ghost btn-sm text-white disabled:text-white/40 disabled:bg-transparent"
+        className="btn btn-circle btn-ghost btn-sm text-white disabled:bg-transparent disabled:text-white/40"
         disabled={!stage.canGoPrevious()}
         type="button"
         onClick={() => stage.previousPage()}
@@ -117,7 +157,7 @@ function PageNav() {
       </span>
       <button
         aria-label="Next page"
-        className="btn btn-circle btn-ghost btn-sm text-white disabled:text-white/40 disabled:bg-transparent"
+        className="btn btn-circle btn-ghost btn-sm text-white disabled:bg-transparent disabled:text-white/40"
         disabled={!stage.canGoNext()}
         type="button"
         onClick={() => stage.nextPage()}
@@ -145,94 +185,103 @@ export default function PdfLightboxViewer({
     null,
   );
 
+  const { url: viewUrl, ready } = useMobileSinglePageUrl(pdfUrl);
+
   const isBackdropAt = (x: number, y: number) => {
     const el = document.elementFromPoint(x, y);
     return !!el && !el.closest('[data-pdf-page], [data-axis], [data-pdf-ui]');
   };
 
   return (
-    <Viewer
-      engine={engine}
-      initialDocuments={[{ source: { kind: 'url', url: pdfUrl } }]}
-      plugins={plugins}
-    >
-      <div className="flex h-full select-none flex-col text-white [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none]">
-        <div className="flex items-center gap-2 bg-[#5c61a3] px-3 py-2">
-          <h2 className="min-w-0 flex-1 truncate text-sm font-medium">
-            {title}
-          </h2>
-
-          <DocumentGate fallback={null}>
-            <ZoomControls dictionary={dictionary} />
-          </DocumentGate>
-
-          <button
-            aria-label={dictionary.general.open_pdf}
-            className="btn btn-ghost btn-sm text-white"
-            title={dictionary.general.open_pdf}
-            type="button"
-            onClick={() => window.open(pdfUrl, '_blank')}
-          >
-            <FaExternalLinkAlt />
-          </button>
-          <button
-            aria-label="Close"
-            className="btn btn-ghost btn-sm text-white"
-            type="button"
-            onClick={onClose}
-          >
-            <FaTimes />
-          </button>
-        </div>
-
-        <div
-          className="relative min-h-0 flex-1"
-          onClickCapture={(e) => {
-            const start = press.current;
-            press.current = null;
-            if (!start?.onBackdrop) return;
-            if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > 6)
-              return;
-            if (isBackdropAt(e.clientX, e.clientY)) onClose();
-          }}
-          onPointerCancelCapture={() => {
-            press.current = null;
-          }}
-          onPointerDownCapture={(e) => {
-            press.current = e.isPrimary
-              ? {
-                  x: e.clientX,
-                  y: e.clientY,
-                  onBackdrop: isBackdropAt(e.clientX, e.clientY),
-                }
-              : null;
-          }}
+    <>
+      {ready && viewUrl ? (
+        <Viewer
+          key={viewUrl}
+          engine={engine}
+          initialDocuments={[{ source: { kind: 'url', url: viewUrl } }]}
+          plugins={plugins}
         >
-          <DocumentGate fallback={spinner}>
-            <Stage
-              className="h-full w-full bg-transparent"
-              overlay={
-                <Scrollbar
-                  axis="y"
-                  className="m-1 rounded-full"
-                  // Primary color
-                  thumbClassName="cursor-grab [--epdf-scrollbar-thumb:#787eba]"
-                />
-              }
-            >
-              {() => (
-                <div className="absolute inset-0" data-pdf-page>
-                  <RenderLayer />
-                </div>
-              )}
-            </Stage>
-          </DocumentGate>
+          <div className="flex h-full select-none flex-col text-white [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none]">
+            <div className="flex items-center gap-2 bg-[#5c61a3] px-3 py-2">
+              <h2 className="min-w-0 flex-1 truncate text-sm font-medium">
+                {title}
+              </h2>
 
-          <DocumentGate fallback={null}>
-            <PageNav />
-          </DocumentGate>
-        </div>
-      </div>
-    </Viewer>
+              <DocumentGate fallback={null}>
+                <ZoomControls dictionary={dictionary} />
+              </DocumentGate>
+
+              <button
+                aria-label={dictionary.general.open_pdf}
+                className="btn btn-ghost btn-sm text-white"
+                title={dictionary.general.open_pdf}
+                type="button"
+                onClick={() => window.open(pdfUrl, '_blank')}
+              >
+                <FaExternalLinkAlt />
+              </button>
+              <button
+                aria-label="Close"
+                className="btn btn-ghost btn-sm text-white"
+                type="button"
+                onClick={onClose}
+              >
+                <FaTimes />
+              </button>
+            </div>
+
+            <div
+              className="relative min-h-0 flex-1"
+              onClickCapture={(e) => {
+                const start = press.current;
+                press.current = null;
+                if (!start?.onBackdrop) return;
+                if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > 6)
+                  return;
+                if (isBackdropAt(e.clientX, e.clientY)) onClose();
+              }}
+              onPointerCancelCapture={() => {
+                press.current = null;
+              }}
+              onPointerDownCapture={(e) => {
+                press.current = e.isPrimary
+                  ? {
+                      x: e.clientX,
+                      y: e.clientY,
+                      onBackdrop: isBackdropAt(e.clientX, e.clientY),
+                    }
+                  : null;
+              }}
+            >
+              <DocumentGate fallback={spinner}>
+                <Stage
+                  className="h-full w-full bg-transparent"
+                  overlay={
+                    <Scrollbar
+                      axis="y"
+                      className="m-1 rounded-full"
+                      // Primary color
+                      thumbClassName="cursor-grab [--epdf-scrollbar-thumb:#787eba]"
+                    />
+                  }
+                >
+                  {() => (
+                    <div className="absolute inset-0" data-pdf-page>
+                      <RenderLayer />
+                    </div>
+                  )}
+                </Stage>
+              </DocumentGate>
+
+              <DocumentGate fallback={null}>
+                <PageNav />
+              </DocumentGate>
+            </div>
+          </div>
+        </Viewer>
+      ) : (
+        spinner
+      )}
+    </>
   );
 }
