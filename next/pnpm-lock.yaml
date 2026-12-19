@@ -1820,6 +1820,7 @@ packages:
   '@koa/router@12.0.2':
     resolution: {integrity: sha512-sYcHglGKTxGF+hQ6x67xDfkE9o+NhVlRHBqq6gLywaMc6CojK/5vFZByphdonKinYlMLkEkacm+HEse9HzwgTA==}
     engines: {node: '>= 12'}
+    deprecated: Please upgrade to v15 or higher. All reported bugs in this version are fixed in newer releases, dependencies have been updated, and security has been improved.
 
   '@lazy-node/types-path@1.0.7':
     resolution: {integrity: sha512-uBKyfSzpUXihhcSYZ07xE8m4VP30OXmVOqw0+zmAmVy1IrcPbd8sDCFvoiuaCh9bf3wegWTZfKV7TBdyd4Yvfg==}
