@@ -10,7 +10,7 @@ import {
   useStage,
   useStageState,
 } from '@embedpdf/react/stage';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import {
   FaAngleLeft,
   FaAngleRight,
@@ -20,43 +20,49 @@ import {
   FaTimes,
 } from 'react-icons/fa';
 
-import { useState } from 'react';
+const QUERY = '(max-width: 640px)';
 
-export function useMobileSinglePageUrl(pdfUrl: string) {
-  const [state, setState] = useState<{
+function subscribe(cb: () => void) {
+  const mql = window.matchMedia(QUERY);
+  mql.addEventListener('change', cb);
+  return () => mql.removeEventListener('change', cb);
+}
+
+function useIsMobile() {
+  return useSyncExternalStore(
+    subscribe,
+    () => window.matchMedia(QUERY).matches,
+    () => false,
+  );
+}
+
+export function useMobileSinglePageBytes(pdfUrl: string) {
+  const isMobile = useIsMobile();
+  const [result, setResult] = useState<{
+    url: string;
     bytes: Uint8Array | null;
-    ready: boolean;
-  }>({
-    bytes: null,
-    ready: false,
-  });
+  } | null>(null);
 
   useEffect(() => {
-    let cancelled = false;
+    if (!isMobile) return;
 
-    const isMobile = window.matchMedia('(max-width: 640px)').matches;
-    if (!isMobile) {
-      setState({ bytes: null, ready: true });
-      return;
-    }
+    const worker = new Worker(
+      new URL('./split-spreads.worker.ts', import.meta.url),
+    );
 
-    setState({ bytes: null, ready: false });
-    import('./splitSpreads')
-      .then(({ splitSpreads }) => splitSpreads(pdfUrl))
-      .then((bytes) => {
-        if (cancelled) return;
-        setState({ bytes, ready: true });
-      })
-      .catch(() => {
-        if (!cancelled) setState({ bytes: null, ready: true });
-      });
+    worker.onmessage = (e) =>
+      setResult({ url: pdfUrl, bytes: e.data.ok ? e.data.bytes : null });
+    worker.onerror = () => setResult({ url: pdfUrl, bytes: null });
 
-    return () => {
-      cancelled = true;
-    };
-  }, [pdfUrl]);
+    worker.postMessage({ url: new URL(pdfUrl, window.location.href).href });
 
-  return state;
+    return () => worker.terminate();
+  }, [isMobile, pdfUrl]);
+
+  if (!isMobile) return { bytes: null, ready: true };
+
+  const done = result?.url === pdfUrl;
+  return { bytes: done ? result.bytes : null, ready: done };
 }
 
 const engine = localEngine();
@@ -184,7 +190,7 @@ export default function PdfLightboxViewer({
     null,
   );
 
-  const { bytes, ready } = useMobileSinglePageUrl(pdfUrl);
+  const { bytes, ready } = useMobileSinglePageBytes(pdfUrl);
 
   const isBackdropAt = (x: number, y: number) => {
     const el = document.elementFromPoint(x, y);
