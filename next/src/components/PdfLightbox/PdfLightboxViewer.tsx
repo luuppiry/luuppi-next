@@ -23,37 +23,36 @@ import {
 import { useState } from 'react';
 
 export function useMobileSinglePageUrl(pdfUrl: string) {
-  const [state, setState] = useState<{ url: string | null; ready: boolean }>({
-    url: null,
+  const [state, setState] = useState<{
+    bytes: Uint8Array | null;
+    ready: boolean;
+  }>({
+    bytes: null,
     ready: false,
   });
 
   useEffect(() => {
-    let objectUrl: string | null = null;
     let cancelled = false;
 
     const isMobile = window.matchMedia('(max-width: 640px)').matches;
     if (!isMobile) {
-      setState({ url: pdfUrl, ready: true });
+      setState({ bytes: null, ready: true });
       return;
     }
 
-    setState({ url: null, ready: false });
+    setState({ bytes: null, ready: false });
     import('./splitSpreads')
       .then(({ splitSpreads }) => splitSpreads(pdfUrl))
-      .then((blob) => {
+      .then((bytes) => {
         if (cancelled) return;
-        objectUrl = URL.createObjectURL(blob);
-        setState({ url: objectUrl, ready: true });
+        setState({ bytes, ready: true });
       })
       .catch(() => {
-        // Fall back to the original 2-up PDF
-        if (!cancelled) setState({ url: pdfUrl, ready: true });
+        if (!cancelled) setState({ bytes: null, ready: true });
       });
 
     return () => {
       cancelled = true;
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
   }, [pdfUrl]);
 
@@ -185,7 +184,7 @@ export default function PdfLightboxViewer({
     null,
   );
 
-  const { url: viewUrl, ready } = useMobileSinglePageUrl(pdfUrl);
+  const { bytes, ready } = useMobileSinglePageUrl(pdfUrl);
 
   const isBackdropAt = (x: number, y: number) => {
     const el = document.elementFromPoint(x, y);
@@ -194,11 +193,15 @@ export default function PdfLightboxViewer({
 
   return (
     <>
-      {ready && viewUrl ? (
+      {ready ? (
         <Viewer
-          key={viewUrl}
+          key={pdfUrl}
           engine={engine}
-          initialDocuments={[{ source: { kind: 'url', url: viewUrl } }]}
+          initialDocuments={[
+            bytes
+              ? { source: { kind: 'bytes', bytes } }
+              : { source: { kind: 'url', url: pdfUrl } },
+          ]}
           plugins={plugins}
         >
           <div className="flex h-full select-none flex-col text-white [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none]">

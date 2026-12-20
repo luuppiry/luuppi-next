@@ -1,7 +1,7 @@
 import { PDFDocument } from 'pdf-lib';
 
 /** Turns landscape 2-up pages into two portrait pages (left, then right) for mobile. */
-export async function splitSpreads(url: string): Promise<Blob> {
+export async function splitSpreads(url: string): Promise<Uint8Array> {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`Failed to fetch PDF (${res.status})`);
 
@@ -35,6 +35,5 @@ export async function splitSpreads(url: string): Promise<Blob> {
     }
   }
 
-  const bytes = await out.save();
-  return new Blob([new Uint8Array(bytes)], { type: 'application/pdf' });
+  return await out.save();
 }
